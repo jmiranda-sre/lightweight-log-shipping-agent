@@ -1,0 +1,36 @@
+[Unit]
+Description=Log Shipping Agent — Low-impact log shipper
+Documentation=https://github.com/example/log-shipping-agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/log-shipping-agent -c /etc/log-shipping-agent/config.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+# Resource limits (align with agent.max_memory_mb)
+MemoryMax=30M
+MemoryHigh=25M
+CPUQuota=10%
+
+# Security hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/log-shipping-agent /var/run
+PrivateTmp=yes
+
+# User
+User=logagent
+Group=logagent
+
+# Logging (structured JSON to journal)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=log-shipping-agent
+
+[Install]
+WantedBy=multi-user.target

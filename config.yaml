@@ -1,0 +1,86 @@
+# Log Shipping Agent — Configuration
+# All values below are defaults; override per-environment as needed.
+
+agent:
+  # Unique identifier for this agent instance
+  hostname: "localhost"
+  # PID file location for daemon mode
+  pid_file: "/var/run/log-shipping-agent.pid"
+  # Internal metrics + health endpoint (0 = disabled)
+  health_port: 9700
+  # Maximum RSS in MB — agent self-terminates if exceeded
+  max_memory_mb: 20
+  # How often to check memory usage (seconds)
+  memory_check_interval: 30
+
+logs:
+  # List of log sources to monitor
+  sources:
+    - path: "/var/log/syslog"
+      # Pattern for logrotate detection (file rotated when inode changes)
+      rotation_pattern: "*.log"
+      # Labels attached to every shipped chunk from this source
+      labels:
+        service: "syslog"
+        env: "production"
+    - path: "/var/log/app/app.log"
+      rotation_pattern: "*.log"
+      labels:
+        service: "app"
+        env: "production"
+
+  # Chunk size for reading log lines before compression (bytes)
+  # 256 KB balances memory usage vs. compression ratio
+  read_chunk_size: 262144
+  # Maximum lines per chunk
+  max_lines_per_chunk: 5000
+  # Seconds to wait before flushing a partially-filled chunk
+  flush_interval: 10
+
+storage:
+  # Directory for local persistent queue (SQLite + pending chunks)
+  data_dir: "/var/lib/log-shipping-agent"
+  # Maximum disk usage in MB before applying backpressure
+  max_disk_mb: 500
+  # When max_disk_mb is reached: "drop_oldest" | "pause_ingest"
+  backpressure_strategy: "pause_ingest"
+  # Days to retain successfully-shipped data before cleanup
+  retention_days: 7
+
+sender:
+  # Endpoint URL (HTTP/S POST expected)
+  endpoint_url: "http://localhost:9200/_bulk"
+  # HTTP headers sent with every request
+  headers:
+    Content-Type: "application/octet-stream"
+    # Authorization: "Bearer ${LOG_AGENT_TOKEN}"  # use env var for secrets
+  # TLS verification (disable only in dev with self-signed certs)
+  tls_verify: true
+  # Per-request timeout in seconds
+  timeout: 10
+  # Maximum concurrent in-flight requests
+  max_concurrent: 2
+  # Retry with exponential backoff
+  retry:
+    max_retries: 5
+    base_delay: 1.0
+    max_delay: 60.0
+    # Jitter factor (0–1) to avoid thundering herd
+    jitter: 0.25
+  # Maximum payload size per HTTP request (bytes)
+  max_payload_size: 1048576  # 1 MB
+
+compressor:
+  # Algorithm: "zlib" | "gzip" | "none"
+  algorithm: "zlib"
+  # Compression level 0–9 (higher = smaller output, more CPU)
+  level: 6
+
+logging:
+  # Agent's own log level: debug | info | warn | error
+  level: "info"
+  # Where the agent logs its own activity
+  # "stderr" | "syslog" | file path
+  output: "stderr"
+  # Structured JSON logs (true) vs. human-readable (false)
+  structured: true
