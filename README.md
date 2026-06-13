@@ -7,16 +7,16 @@ Agente de envio de logs de baixíssimo impacto para Linux — monitora arquivos 
 ## Arquitetura
 
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐     ┌─────────────┐
+┌──────────────┐      ┌──────────────┐      ┌─────────────┐      ┌─────────────┐
 │  Log Monitor │────▶│  Compressor  │────▶│   Storage   │────▶│   Sender    │
-│  (inotify +  │     │  (zlib/gzip) │     │  (SQLite +  │     │  (HTTP/S +  │
-│   polling)   │     │              │     │  backpress) │     │  backoff)   │
-└─────────────┘     └──────────────┘     └─────────────┘     └──────┬──────┘
-                                                                    │
-                                                            ┌───────▼───────┐
-                                                            │   Endpoint    │
-                                                            │ Centralizado  │
-                                                            └───────────────┘
+│  (inotify +  │      │  (zlib/gzip) │      │  (SQLite +  │      │  (HTTP/S +  │
+│   polling)   │      │              │      │  backpress) │      │  backoff)   │
+└──────────────┘      └──────────────┘      └─────────────┘      └──────┬──────┘
+                                                                        │
+                                                                ┌───────▼───────┐
+                                                                │   Endpoint    │
+                                                                │ Centralizado  │
+                                                                └───────────────┘
 ```
 
 ### Pipeline
